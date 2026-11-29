@@ -76,10 +76,18 @@ void DrawWalls(const Room *room, Vector2 scroll) {
   float rightFrontX = GetRightWallX(0.0f, room->width, room->length);
   float rightBackX = GetRightWallX(room->length, room->width, room->length);
 
+  // Endpoint Y: Starts at back wall (room->length) and advances forward covering 64.62% of the length
+  float sideWallLineY = room->length * (1.0f - 0.6462f);
+  float leftSideLineX = GetLeftWallX(sideWallLineY, room->width, room->length);
+  float rightSideLineX = GetRightWallX(sideWallLineY, room->width, room->length);
+
   Vector2 leftBottom = ProjectRoomPoint(leftFrontX, 0.0f, room->width);
   Vector2 leftTop = ProjectRoomPoint(leftBackX, room->length, room->width);
   Vector2 rightTop = ProjectRoomPoint(rightBackX, room->length, room->width);
   Vector2 rightBottom = ProjectRoomPoint(rightFrontX, 0.0f, room->width);
+
+  Vector2 leftSideEnd = ProjectRoomPoint(leftSideLineX, sideWallLineY, room->width);
+  Vector2 rightSideEnd = ProjectRoomPoint(rightSideLineX, sideWallLineY, room->width);
 
   leftBottom.x += scroll.x;
   leftBottom.y += scroll.y;
@@ -90,33 +98,41 @@ void DrawWalls(const Room *room, Vector2 scroll) {
   rightBottom.x += scroll.x;
   rightBottom.y += scroll.y;
 
-  // Left wall
-  DrawLineV(leftBottom, leftTop, room->wallColor);
-  DrawLineV((Vector2){leftBottom.x, leftBottom.y - room->wallHeight},
+  leftSideEnd.x += scroll.x;
+  leftSideEnd.y += scroll.y;
+  rightSideEnd.x += scroll.x;
+  rightSideEnd.y += scroll.y;
+
+  // Reduced vertical height for the back wall corners (88.24% of room height)
+  float backWallVerticalHeight = room->wallHeight * 0.8824f;
+
+  // Left wall: line drawn from back wall corner (leftTop) advancing forward to leftSideEnd
+  DrawLineV(leftTop, leftSideEnd, room->wallColor);
+  /*DrawLineV((Vector2){leftBottom.x, leftBottom.y - room->wallHeight}, // These lines are not drawn, 
             (Vector2){leftTop.x, leftTop.y - room->wallHeight},
-            room->wallColor);
-  DrawLineV(leftBottom,
+            room->wallColor); 
+  DrawLineV(leftBottom,                                               // to create a greater sense of spaciousness.
             (Vector2){leftBottom.x, leftBottom.y - room->wallHeight},
-            room->wallColor);
-  DrawLineV(leftTop, (Vector2){leftTop.x, leftTop.y - room->wallHeight},
+            room->wallColor); */
+  DrawLineV(leftTop, (Vector2){leftTop.x, leftTop.y - backWallVerticalHeight},
             room->wallColor);
 
   // Back wall
   DrawLineV(leftTop, rightTop, room->wallColor);
-  DrawLineV((Vector2){leftTop.x, leftTop.y - room->wallHeight},
+  /*DrawLineV((Vector2){leftTop.x, leftTop.y - room->wallHeight},
             (Vector2){rightTop.x, rightTop.y - room->wallHeight},
-            room->wallColor);
-  DrawLineV(rightTop, (Vector2){rightTop.x, rightTop.y - room->wallHeight},
+            room->wallColor); */  // This line is not drawn,to create a greater sense of spaciousness.
+  DrawLineV(rightTop, (Vector2){rightTop.x, rightTop.y - backWallVerticalHeight},
             room->wallColor);
 
-  // Right wall
-  DrawLineV(rightTop, rightBottom, room->wallColor);
-  DrawLineV((Vector2){rightBottom.x, rightBottom.y - room->wallHeight},
+  // Right wall: line drawn from back wall corner (rightTop) advancing forward to rightSideEnd
+  DrawLineV(rightTop, rightSideEnd, room->wallColor);
+  /*DrawLineV((Vector2){rightBottom.x, rightBottom.y - room->wallHeight},   // These lines are not drawn, 
             (Vector2){rightTop.x, rightTop.y - room->wallHeight},
             room->wallColor);
   DrawLineV(rightBottom,
-            (Vector2){rightBottom.x, rightBottom.y - room->wallHeight},
-            room->wallColor);
+            (Vector2){rightBottom.x, rightBottom.y - room->wallHeight}, // to create a greater sense of spaciousness.
+            room->wallColor);*/
 }
 
 static void DrawBackDoorHole(const Door *door, const Room *room,
@@ -129,18 +145,19 @@ static void DrawBackDoorHole(const Door *door, const Room *room,
   Color fillColor = (door->state == DOOR_CLOSED && door->openProgress <= 0.0f)
                         ? DARKGRAY
                         : BLACK;
-  DrawRectangle(doorBase.x - door->width / 2.0f, doorBase.y - door->height,
-                door->width, door->height, fillColor);
-  DrawRectangleLinesEx((Rectangle){doorBase.x - door->width / 2.0f,
-                                   doorBase.y - door->height, door->width,
+  float screenWidth = door->width * PROJECTION_SCALE;
+  DrawRectangle(doorBase.x - screenWidth / 2.0f, doorBase.y - door->height,
+                screenWidth, door->height, fillColor);
+  DrawRectangleLinesEx((Rectangle){doorBase.x - screenWidth / 2.0f,
+                                   doorBase.y - door->height, screenWidth,
                                    door->height},
-                       2.0f, door->color);
+                        2.0f, door->color);
 
   if (door->state == DOOR_CLOSED && door->openProgress <= 0.0f) {
     DrawText("X", doorBase.x - 5, doorBase.y - door->height / 2.0f - 5, 12,
              RED);
-    Vector2 knobPos = {doorBase.x + (door->width * 0.25f),
-                       doorBase.y - (door->height * 0.45f)};
+    Vector2 knobPos = {doorBase.x + (screenWidth * 0.25f),
+                        doorBase.y - (door->height * 0.45f)};
     DrawCircleV(knobPos, 3.0f, GOLD);
     DrawCircleLines((int)knobPos.x, (int)knobPos.y, 3.5f, DARKBROWN);
   }
@@ -156,10 +173,11 @@ static void DrawBackDoorLeaf(const Door *door, const Room *room,
   doorBase.x += scroll.x;
   doorBase.y += scroll.y;
 
-  Vector2 hingeBottom = {doorBase.x - door->width / 2.0f, doorBase.y};
+  float screenWidth = door->width * PROJECTION_SCALE;
+  Vector2 hingeBottom = {doorBase.x - screenWidth / 2.0f, doorBase.y};
   Vector2 hingeTop = {hingeBottom.x, hingeBottom.y - door->height};
 
-  float leafLength = door->width * 0.90f;
+  float leafLength = screenWidth * 0.90f;
   const float MAX_ANGLE = (PI / 2.0f) * 0.88f;
   float angle = door->openProgress * MAX_ANGLE;
 
@@ -241,7 +259,7 @@ static void DrawSideDoor(const Door *door, const Room *room, Vector2 scroll) {
     Vector2 doorwayVector = {baseFront.x - baseBack.x, baseFront.y - baseBack.y};
     float doorwayPixelSpan = sqrtf(doorwayVector.x * doorwayVector.x +
                                    doorwayVector.y * doorwayVector.y);
-    float leafLength = doorwayPixelSpan * 1.1f;
+    float leafLength = doorwayPixelSpan * 1.2f;
 
     Vector2 wallDir = {0.0f, 0.0f};
     if (doorwayPixelSpan > 0.0f) {

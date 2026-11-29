@@ -17,6 +17,18 @@
 #define FLANK_RIGHT(point, offset)    ((point) + (offset))
 
 // =========================================================================
+// SCREEN PIXEL TO LOGICAL CONVERSION FOR SIDE DOORS
+// =========================================================================
+
+// Dynamic calculation of the side wall projection scale factor from config.h parameters
+#define SIDE_WALL_DIAGONAL_FACTOR     (PROJECTION_SCALE * sqrtf(SIDE_WALL_INCLINATION_SLOPE * SIDE_WALL_INCLINATION_SLOPE + PROJECTION_Y_FACTOR * PROJECTION_Y_FACTOR))
+
+// Converts desired screen pixel span to room logical Y-width for side wall doors
+#define SIDE_DOOR_WIDTH_PX(px)        ((px) / SIDE_WALL_DIAGONAL_FACTOR)
+// Converts desired screen pixel width to room logical X-width for back wall doors
+#define BACK_DOOR_WIDTH_PX(px)        ((px) / PROJECTION_SCALE)
+
+// =========================================================================
 // ITEM & DECORATION QUICK CONSTRUCTORS
 // =========================================================================
 
