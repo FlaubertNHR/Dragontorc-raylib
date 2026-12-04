@@ -12,7 +12,7 @@
 #define WINDOW_TITLE               "Dragontorc Remake"
 
 #define FRAME_THICKNESS            (SCREEN_WIDTH / 16.0f) // Decorative outer frame (1/16 of the total width)
-#define HUD_HEIGHT                 (SCREEN_HEIGHT * 0.30f) // HUD height (30% of the total height)
+#define HUD_HEIGHT                 (SCREEN_HEIGHT * 0.3125) // HUD height (31.25% of the total height)
 #define HUD_PARCHMENT_GAP          16.0f // HUD parchment top gap (margin between viewport floor line and parchment top)
 
 // Dimensions of the window/usable play area (Viewport)
@@ -57,10 +57,10 @@
 
 // Floating / levitation aesthetics
 #define PLAYER_BASE_Z              24.0f
-#define PLAYER_WIDTH               20.0f
-#define PLAYER_HEIGHT              35.0f
-#define SHADOW_RADIUS_X            16.0f // 36
-#define SHADOW_RADIUS_Y            8.0f   // 6
+#define PLAYER_WIDTH               57.0f
+#define PLAYER_HEIGHT              120.0f
+#define SHADOW_RADIUS_X            36.0f 
+#define SHADOW_RADIUS_Y            6.0f   
 
 #define SHADOW_LOGIC_RADIUS_Y      (SHADOW_RADIUS_Y / (PROJECTION_Y_FACTOR * PROJECTION_SCALE))
 #define SHADOW_LOGIC_RADIUS_X      (SHADOW_RADIUS_X / PROJECTION_SCALE)
